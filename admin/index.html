@@ -258,15 +258,43 @@
       color: #fda4af;
     }
 
+    .upload-cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 1.15rem;
+      margin-top: 1rem;
+    }
+
+    .upload-card {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.15rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.85rem;
+    }
+
+    .upload-card-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .upload-card-head h3 {
+      font-size: 1rem;
+      font-weight: 700;
+    }
+
     .dropzone {
       border: 2px dashed var(--border);
       border-radius: 10px;
-      padding: 1.5rem 1rem;
+      padding: 1.15rem 0.85rem;
       text-align: center;
       background: var(--bg);
       cursor: pointer;
       transition: border-color 0.2s ease, background 0.2s ease;
-      margin-bottom: 1rem;
     }
     .dropzone.dragover {
       border-color: var(--accent);
@@ -465,58 +493,90 @@
       </section>
 
       <section id="upload-section" class="card">
-        <h2 class="card-title">Upload Photo or Video</h2>
-        <p class="card-sub">Select Media Type and Normal / Adult category to store in MySQL database.</p>
+        <h2 class="card-title">Upload Photo &amp; Video</h2>
+        <p class="card-sub">4 dedicated upload cards — Normal Photo, Adult Photo, Normal Video, and Adult Video.</p>
 
-        <form id="uploadForm">
-          <div class="form-grid">
-            <div>
-              <label class="field-label">Media Type</label>
-              <div class="pill-group">
-                <label class="pill-option">
-                  <input type="radio" name="media_type" value="photo" checked />
-                  <span>Photo</span>
-                </label>
-                <label class="pill-option">
-                  <input type="radio" name="media_type" value="video" />
-                  <span>Video</span>
-                </label>
-              </div>
+        <div class="upload-cards-grid">
+          <!-- Card 1: Normal Photo -->
+          <form class="upload-card" data-type="photo" data-category="normal">
+            <div class="upload-card-head">
+              <h3>Normal Photo</h3>
+              <span class="badge badge-normal">Normal</span>
             </div>
-
             <div>
-              <label class="field-label">Category</label>
-              <div class="pill-group">
-                <label class="pill-option">
-                  <input type="radio" name="category" value="normal" checked />
-                  <span>Normal</span>
-                </label>
-                <label class="pill-option">
-                  <input type="radio" name="category" value="adult" />
-                  <span>Adult</span>
-                </label>
-              </div>
+              <label class="field-label">Title (Optional)</label>
+              <input type="text" name="title" placeholder="Normal photo title..." />
             </div>
+            <div class="dropzone">
+              <input type="file" name="file" accept="image/*" hidden />
+              <p><strong>Choose Photo</strong> or drag &amp; drop</p>
+              <div class="file-meta">No file selected</div>
+            </div>
+            <button type="submit" class="btn-primary">Upload Normal Photo</button>
+            <div class="progress-wrap"><div class="progress-bar"></div></div>
+            <div class="status-msg"></div>
+          </form>
 
+          <!-- Card 2: Adult Photo -->
+          <form class="upload-card" data-type="photo" data-category="adult">
+            <div class="upload-card-head">
+              <h3>Adult Photo</h3>
+              <span class="badge badge-adult">Adult</span>
+            </div>
             <div>
-              <label class="field-label" for="titleInput">Title (Optional)</label>
-              <input type="text" id="titleInput" name="title" placeholder="Enter media title..." />
+              <label class="field-label">Title (Optional)</label>
+              <input type="text" name="title" placeholder="Adult photo title..." />
             </div>
-          </div>
+            <div class="dropzone">
+              <input type="file" name="file" accept="image/*" hidden />
+              <p><strong>Choose Photo</strong> or drag &amp; drop</p>
+              <div class="file-meta">No file selected</div>
+            </div>
+            <button type="submit" class="btn-primary">Upload Adult Photo</button>
+            <div class="progress-wrap"><div class="progress-bar"></div></div>
+            <div class="status-msg"></div>
+          </form>
 
-          <div class="dropzone" id="dropzone">
-            <input type="file" id="fileInput" name="file" accept="image/*" hidden />
-            <p><strong>Click to choose</strong> or drag &amp; drop a photo or video here</p>
-            <div class="file-meta" id="fileMeta">No file selected</div>
-          </div>
+          <!-- Card 3: Normal Video -->
+          <form class="upload-card" data-type="video" data-category="normal">
+            <div class="upload-card-head">
+              <h3>Normal Video</h3>
+              <span class="badge badge-normal">Normal</span>
+            </div>
+            <div>
+              <label class="field-label">Title (Optional)</label>
+              <input type="text" name="title" placeholder="Normal video title..." />
+            </div>
+            <div class="dropzone">
+              <input type="file" name="file" accept="video/*" hidden />
+              <p><strong>Choose Video</strong> or drag &amp; drop</p>
+              <div class="file-meta">No file selected</div>
+            </div>
+            <button type="submit" class="btn-primary">Upload Normal Video</button>
+            <div class="progress-wrap"><div class="progress-bar"></div></div>
+            <div class="status-msg"></div>
+          </form>
 
-          <button type="submit" class="btn-primary" id="uploadBtn">Upload &amp; Save</button>
-
-          <div class="progress-wrap" id="progressWrap">
-            <div class="progress-bar" id="progressBar"></div>
-          </div>
-          <div class="status-msg" id="statusMsg"></div>
-        </form>
+          <!-- Card 4: Adult Video -->
+          <form class="upload-card" data-type="video" data-category="adult">
+            <div class="upload-card-head">
+              <h3>Adult Video</h3>
+              <span class="badge badge-adult">Adult</span>
+            </div>
+            <div>
+              <label class="field-label">Title (Optional)</label>
+              <input type="text" name="title" placeholder="Adult video title..." />
+            </div>
+            <div class="dropzone">
+              <input type="file" name="file" accept="video/*" hidden />
+              <p><strong>Choose Video</strong> or drag &amp; drop</p>
+              <div class="file-meta">No file selected</div>
+            </div>
+            <button type="submit" class="btn-primary">Upload Adult Video</button>
+            <div class="progress-wrap"><div class="progress-bar"></div></div>
+            <div class="status-msg"></div>
+          </form>
+        </div>
       </section>
 
       <section id="manage-section" class="card">
@@ -566,14 +626,6 @@
   </div>
 
   <script>
-    const uploadForm = document.getElementById('uploadForm');
-    const fileInput = document.getElementById('fileInput');
-    const dropzone = document.getElementById('dropzone');
-    const fileMeta = document.getElementById('fileMeta');
-    const uploadBtn = document.getElementById('uploadBtn');
-    const progressWrap = document.getElementById('progressWrap');
-    const progressBar = document.getElementById('progressBar');
-    const statusMsg = document.getElementById('statusMsg');
     const mediaTableBody = document.getElementById('mediaTableBody');
 
     let activeCategory = '';
@@ -595,96 +647,97 @@
         .replace(/'/g, '&#39;');
     }
 
-    function syncAcceptAttribute() {
-      const selectedType = document.querySelector('input[name="media_type"]:checked').value;
-      fileInput.accept = selectedType === 'photo' ? 'image/*' : 'video/*';
-    }
+    function initUploadCard(form) {
+      const mediaType = form.dataset.type;
+      const category = form.dataset.category;
+      const fileInput = form.querySelector('input[type="file"]');
+      const dropzone = form.querySelector('.dropzone');
+      const fileMeta = form.querySelector('.file-meta');
+      const submitBtn = form.querySelector('button[type="submit"]');
+      const progressWrap = form.querySelector('.progress-wrap');
+      const progressBar = form.querySelector('.progress-bar');
+      const statusMsg = form.querySelector('.status-msg');
 
-    document.querySelectorAll('input[name="media_type"]').forEach((radio) => {
-      radio.addEventListener('change', syncAcceptAttribute);
-    });
-
-    function handleSelectedFile(file) {
-      if (!file) return;
-      if (file.type.startsWith('video/')) {
-        document.querySelector('input[name="media_type"][value="video"]').checked = true;
-      } else if (file.type.startsWith('image/')) {
-        document.querySelector('input[name="media_type"][value="photo"]').checked = true;
-      }
-      syncAcceptAttribute();
-      fileMeta.textContent = `${file.name} (${formatBytes(file.size)})`;
-    }
-
-    dropzone.addEventListener('click', () => fileInput.click());
-    fileInput.addEventListener('change', () => handleSelectedFile(fileInput.files[0]));
-
-    dropzone.addEventListener('dragover', (e) => {
-      e.preventDefault();
-      dropzone.classList.add('dragover');
-    });
-    dropzone.addEventListener('dragleave', () => dropzone.classList.remove('dragover'));
-    dropzone.addEventListener('drop', (e) => {
-      e.preventDefault();
-      dropzone.classList.remove('dragover');
-      if (e.dataTransfer.files.length) {
-        fileInput.files = e.dataTransfer.files;
-        handleSelectedFile(e.dataTransfer.files[0]);
-      }
-    });
-
-    function showStatus(msg, isError = false) {
-      statusMsg.textContent = msg;
-      statusMsg.className = 'status-msg ' + (isError ? 'err' : 'ok');
-    }
-
-    uploadForm.addEventListener('submit', (e) => {
-      e.preventDefault();
-      const file = fileInput.files[0];
-      if (!file) {
-        showStatus('Please choose a photo or video first.', true);
-        return;
+      function showStatus(msg, isError = false) {
+        statusMsg.textContent = msg;
+        statusMsg.className = 'status-msg ' + (isError ? 'err' : 'ok');
       }
 
-      const formData = new FormData(uploadForm);
-      const xhr = new XMLHttpRequest();
-      xhr.open('POST', '../api/upload.php', true);
+      function updateMeta(file) {
+        if (!file) return;
+        fileMeta.textContent = `${file.name} (${formatBytes(file.size)})`;
+      }
 
-      uploadBtn.disabled = true;
-      progressWrap.style.display = 'block';
-      progressBar.style.width = '0%';
-      statusMsg.className = 'status-msg';
+      dropzone.addEventListener('click', () => fileInput.click());
+      fileInput.addEventListener('change', () => updateMeta(fileInput.files[0]));
 
-      xhr.upload.onprogress = (ev) => {
-        if (ev.lengthComputable) {
-          progressBar.style.width = Math.round((ev.loaded / ev.total) * 100) + '%';
+      dropzone.addEventListener('dragover', (e) => {
+        e.preventDefault();
+        dropzone.classList.add('dragover');
+      });
+      dropzone.addEventListener('dragleave', () => dropzone.classList.remove('dragover'));
+      dropzone.addEventListener('drop', (e) => {
+        e.preventDefault();
+        dropzone.classList.remove('dragover');
+        if (e.dataTransfer.files.length) {
+          fileInput.files = e.dataTransfer.files;
+          updateMeta(e.dataTransfer.files[0]);
         }
-      };
+      });
 
-      xhr.onload = () => {
-        uploadBtn.disabled = false;
-        try {
-          const res = JSON.parse(xhr.responseText);
-          if (xhr.status >= 200 && xhr.status < 300 && res.success) {
-            showStatus('Uploaded and saved to database.');
-            uploadForm.reset();
-            syncAcceptAttribute();
-            fileMeta.textContent = 'No file selected';
-            refreshDashboard();
-          } else {
-            showStatus(res.error || 'Upload failed.', true);
+      form.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const file = fileInput.files[0];
+        if (!file) {
+          showStatus(`Please choose a ${mediaType} first.`, true);
+          return;
+        }
+
+        const formData = new FormData(form);
+        formData.set('media_type', mediaType);
+        formData.set('category', category);
+
+        const xhr = new XMLHttpRequest();
+        xhr.open('POST', '../api/upload.php', true);
+
+        submitBtn.disabled = true;
+        progressWrap.style.display = 'block';
+        progressBar.style.width = '0%';
+        statusMsg.className = 'status-msg';
+
+        xhr.upload.onprogress = (ev) => {
+          if (ev.lengthComputable) {
+            progressBar.style.width = Math.round((ev.loaded / ev.total) * 100) + '%';
           }
-        } catch {
-          showStatus('Unexpected server response.', true);
-        }
-      };
+        };
 
-      xhr.onerror = () => {
-        uploadBtn.disabled = false;
-        showStatus('Network error during upload.', true);
-      };
+        xhr.onload = () => {
+          submitBtn.disabled = false;
+          try {
+            const res = JSON.parse(xhr.responseText);
+            if (xhr.status >= 200 && xhr.status < 300 && res.success) {
+              showStatus('Uploaded and saved to MySQL.');
+              form.reset();
+              fileMeta.textContent = 'No file selected';
+              refreshDashboard();
+            } else {
+              showStatus(res.error || 'Upload failed.', true);
+            }
+          } catch {
+            showStatus('Unexpected server response.', true);
+          }
+        };
 
-      xhr.send(formData);
-    });
+        xhr.onerror = () => {
+          submitBtn.disabled = false;
+          showStatus('Network error during upload.', true);
+        };
+
+        xhr.send(formData);
+      });
+    }
+
+    document.querySelectorAll('.upload-card').forEach(initUploadCard);
 
     async function loadStats() {
       try {
