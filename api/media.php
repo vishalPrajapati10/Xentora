@@ -41,7 +41,7 @@ if ($method === 'GET') {
     if ($where !== []) {
         $sql .= ' WHERE ' . implode(' AND ', $where);
     }
-    $sql .= ' ORDER BY datetime(created_at) DESC, id DESC LIMIT :limit OFFSET :offset';
+    $sql .= ' ORDER BY created_at DESC, id DESC LIMIT :limit OFFSET :offset';
 
     $stmt = $pdo->prepare($sql);
     foreach ($params as $key => $val) {

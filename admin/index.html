@@ -466,7 +466,7 @@
 
       <section id="upload-section" class="card">
         <h2 class="card-title">Upload Photo or Video</h2>
-        <p class="card-sub">Select Media Type and Normal / Adult category to store in SQLite database.</p>
+        <p class="card-sub">Select Media Type and Normal / Adult category to store in MySQL database.</p>
 
         <form id="uploadForm">
           <div class="form-grid">
@@ -559,7 +559,7 @@
         <div class="api-box">
           <div><span>POST</span> /api/upload.php &mdash; multipart/form-data (<code>file</code>, <code>category</code>: normal|adult, <code>media_type</code>: photo|video, <code>title</code>)</div>
           <div><span>GET</span> /api/media.php &mdash; optional query: <code>?category=normal|adult&amp;type=photo|video&amp;limit=50&amp;offset=0</code></div>
-          <div><span>DELETE</span> /api/media.php?id=1 &mdash; deletes record from SQLite and file from disk</div>
+          <div><span>DELETE</span> /api/media.php?id=1 &mdash; deletes record from MySQL and file from disk</div>
         </div>
       </section>
     </main>
