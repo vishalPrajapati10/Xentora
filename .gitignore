@@ -1,0 +1,7 @@
+# Ignore runtime SQLite database and uploaded media files
+database/*.sqlite
+database/*.sqlite-journal
+uploads/photos/*
+uploads/videos/*
+!uploads/photos/.gitkeep
+!uploads/videos/.gitkeep

@@ -3,23 +3,23 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Xentora</title>
+  <title>Xentora — Media Upload &amp; API</title>
   <style>
     :root {
       --bg: #0b0f19;
       --surface: #131a2a;
-      --border: #222d45;
+      --surface-2: #192236;
+      --border: #24304a;
       --text: #f1f5f9;
       --muted: #94a3b8;
       --accent: #38bdf8;
       --accent-hover: #0ea5e9;
+      --normal: #22c55e;
+      --adult: #f43f5e;
+      --danger: #ef4444;
     }
 
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
 
     body {
       font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
@@ -28,7 +28,7 @@
       min-height: 100vh;
       display: flex;
       flex-direction: column;
-      line-height: 1.6;
+      line-height: 1.5;
     }
 
     header {
@@ -37,6 +37,11 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
+      background: rgba(11, 15, 25, 0.85);
+      backdrop-filter: blur(8px);
+      position: sticky;
+      top: 0;
+      z-index: 20;
     }
 
     .logo {
@@ -46,103 +51,329 @@
       color: var(--text);
       text-decoration: none;
     }
-
-    .logo span {
-      color: var(--accent);
-    }
+    .logo span { color: var(--accent); }
 
     nav a {
       color: var(--muted);
       text-decoration: none;
       margin-left: 1.5rem;
-      font-size: 0.95rem;
+      font-size: 0.92rem;
       transition: color 0.2s ease;
     }
+    nav a:hover { color: var(--text); }
 
-    nav a:hover {
-      color: var(--text);
-    }
-
-    main {
+    .container {
+      width: 100%;
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 2rem 1.25rem 4rem;
       flex: 1;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 3rem 1.5rem;
-      text-align: center;
     }
 
-    .hero {
-      max-width: 680px;
-    }
-
-    .badge {
-      display: inline-block;
-      padding: 0.3rem 0.85rem;
-      border-radius: 999px;
-      background-color: var(--surface);
+    .card {
+      background: var(--surface);
       border: 1px solid var(--border);
-      color: var(--accent);
-      font-size: 0.85rem;
-      font-weight: 500;
-      margin-bottom: 1.5rem;
-    }
-
-    h1 {
-      font-size: clamp(2.25rem, 5vw, 3.5rem);
-      font-weight: 800;
-      line-height: 1.15;
-      margin-bottom: 1.25rem;
-    }
-
-    p {
-      color: var(--muted);
-      font-size: 1.1rem;
+      border-radius: 14px;
+      padding: 1.5rem;
       margin-bottom: 2rem;
     }
 
-    .actions {
-      display: flex;
-      gap: 1rem;
-      justify-content: center;
-      flex-wrap: wrap;
+    h1 {
+      font-size: 1.65rem;
+      font-weight: 700;
+      margin-bottom: 0.35rem;
     }
 
-    .btn {
-      display: inline-block;
-      padding: 0.75rem 1.5rem;
-      border-radius: 0.5rem;
-      font-weight: 600;
+    .subtitle {
+      color: var(--muted);
       font-size: 0.95rem;
-      text-decoration: none;
-      transition: background-color 0.2s ease, border-color 0.2s ease;
+      margin-bottom: 1.5rem;
     }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 1rem;
+      margin-bottom: 1rem;
+    }
+
+    label.field-label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 0.45rem;
+    }
+
+    input[type="text"] {
+      width: 100%;
+      padding: 0.65rem 0.85rem;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 0.95rem;
+      outline: none;
+    }
+    input[type="text"]:focus { border-color: var(--accent); }
+
+    .pill-group {
+      display: flex;
+      gap: 0.5rem;
+    }
+
+    .pill-option {
+      flex: 1;
+      position: relative;
+    }
+
+    .pill-option input {
+      position: absolute;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .pill-option span {
+      display: block;
+      text-align: center;
+      padding: 0.6rem 0.75rem;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--muted);
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .pill-option input:checked + span {
+      border-color: var(--accent);
+      background: rgba(56, 189, 248, 0.12);
+      color: var(--text);
+    }
+
+    .pill-option input[value="normal"]:checked + span {
+      border-color: var(--normal);
+      background: rgba(34, 197, 94, 0.12);
+      color: #86efac;
+    }
+
+    .pill-option input[value="adult"]:checked + span {
+      border-color: var(--adult);
+      background: rgba(244, 63, 94, 0.14);
+      color: #fda4af;
+    }
+
+    .dropzone {
+      border: 2px dashed var(--border);
+      border-radius: 10px;
+      padding: 1.75rem 1rem;
+      text-align: center;
+      background: var(--bg);
+      cursor: pointer;
+      transition: border-color 0.2s ease, background 0.2s ease;
+      margin-bottom: 1rem;
+    }
+
+    .dropzone.dragover {
+      border-color: var(--accent);
+      background: rgba(56, 189, 248, 0.06);
+    }
+
+    .dropzone p { color: var(--muted); font-size: 0.92rem; }
+    .dropzone strong { color: var(--accent); }
+    .file-meta { margin-top: 0.5rem; font-size: 0.85rem; color: var(--text); }
 
     .btn-primary {
-      background-color: var(--accent);
+      background: var(--accent);
       color: #0b0f19;
+      border: none;
+      padding: 0.75rem 1.5rem;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 0.95rem;
+      cursor: pointer;
+      transition: background 0.2s ease;
     }
+    .btn-primary:hover { background: var(--accent-hover); }
+    .btn-primary:disabled { opacity: 0.6; cursor: not-allowed; }
 
-    .btn-primary:hover {
-      background-color: var(--accent-hover);
-    }
-
-    .btn-secondary {
-      background-color: var(--surface);
-      color: var(--text);
+    .progress-wrap {
+      display: none;
+      margin-top: 1rem;
+      background: var(--bg);
       border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+      height: 10px;
+    }
+    .progress-bar {
+      height: 100%;
+      width: 0%;
+      background: var(--accent);
+      transition: width 0.15s ease;
     }
 
-    .btn-secondary:hover {
-      border-color: var(--muted);
+    .status-msg {
+      margin-top: 0.85rem;
+      font-size: 0.9rem;
+      display: none;
     }
+    .status-msg.ok { display: block; color: #86efac; }
+    .status-msg.err { display: block; color: #fca5a5; }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .filter-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+    }
+
+    .filter-btn {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 0.45rem 0.9rem;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .filter-btn.active {
+      border-color: var(--accent);
+      color: var(--text);
+      background: rgba(56, 189, 248, 0.15);
+    }
+
+    .gallery-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 1.15rem;
+    }
+
+    .media-card {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .media-preview {
+      width: 100%;
+      height: 200px;
+      background: #060911;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .media-preview img,
+    .media-preview video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .media-body {
+      padding: 0.9rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.55rem;
+      flex: 1;
+    }
+
+    .media-title {
+      font-weight: 600;
+      font-size: 0.95rem;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .badges {
+      display: flex;
+      gap: 0.4rem;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .badge {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      padding: 0.2rem 0.55rem;
+      border-radius: 999px;
+      letter-spacing: 0.04em;
+    }
+
+    .badge-normal { background: rgba(34, 197, 94, 0.16); color: #86efac; }
+    .badge-adult { background: rgba(244, 63, 94, 0.18); color: #fda4af; }
+    .badge-type { background: rgba(56, 189, 248, 0.14); color: #7dd3fc; }
+
+    .media-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: auto;
+      padding-top: 0.4rem;
+      border-top: 1px solid var(--border);
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .btn-delete {
+      background: transparent;
+      border: 1px solid rgba(239, 68, 68, 0.4);
+      color: #fca5a5;
+      padding: 0.25rem 0.6rem;
+      border-radius: 6px;
+      font-size: 0.75rem;
+      cursor: pointer;
+    }
+    .btn-delete:hover {
+      background: rgba(239, 68, 68, 0.15);
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 2.5rem 1rem;
+      color: var(--muted);
+      border: 1px dashed var(--border);
+      border-radius: 10px;
+    }
+
+    .api-box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.85rem 1rem;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.83rem;
+      color: #cbd5e1;
+      overflow-x: auto;
+      line-height: 1.7;
+    }
+    .api-box span { color: var(--accent); font-weight: 700; }
 
     footer {
       border-top: 1px solid var(--border);
       padding: 1.25rem 2rem;
       text-align: center;
       color: var(--muted);
-      font-size: 0.875rem;
+      font-size: 0.85rem;
     }
   </style>
 </head>
@@ -150,21 +381,94 @@
   <header>
     <a href="#" class="logo">Xen<span>tora</span></a>
     <nav>
-      <a href="#features">Features</a>
-      <a href="#about">About</a>
+      <a href="#upload-section">Upload</a>
+      <a href="#gallery-section">Gallery</a>
+      <a href="#api-section">API</a>
     </nav>
   </header>
 
-  <main>
-    <section class="hero">
-      <div class="badge">Welcome to Xentora</div>
-      <h1>Build something remarkable.</h1>
-      <p>
-        Your starter <code>index.html</code> is set up and ready. Customize this page to start building your project.
-      </p>
-      <div class="actions">
-        <a href="#features" class="btn btn-primary">Get Started</a>
-        <a href="https://github.com/vishalPrajapati10/Xentora" class="btn btn-secondary" target="_blank" rel="noopener noreferrer">View on GitHub</a>
+  <main class="container">
+    <section id="upload-section" class="card">
+      <h1>Upload Photo or Video</h1>
+      <p class="subtitle">Choose Photo/Video and Normal/Adult category. Files are stored on the server and saved in the SQLite database.</p>
+
+      <form id="uploadForm">
+        <div class="form-grid">
+          <div>
+            <label class="field-label">Media Type</label>
+            <div class="pill-group">
+              <label class="pill-option">
+                <input type="radio" name="media_type" value="photo" checked />
+                <span>Photo</span>
+              </label>
+              <label class="pill-option">
+                <input type="radio" name="media_type" value="video" />
+                <span>Video</span>
+              </label>
+            </div>
+          </div>
+
+          <div>
+            <label class="field-label">Category</label>
+            <div class="pill-group">
+              <label class="pill-option">
+                <input type="radio" name="category" value="normal" checked />
+                <span>Normal</span>
+              </label>
+              <label class="pill-option">
+                <input type="radio" name="category" value="adult" />
+                <span>Adult</span>
+              </label>
+            </div>
+          </div>
+
+          <div>
+            <label class="field-label" for="titleInput">Title (Optional)</label>
+            <input type="text" id="titleInput" name="title" placeholder="Enter title..." />
+          </div>
+        </div>
+
+        <div class="dropzone" id="dropzone">
+          <input type="file" id="fileInput" name="file" accept="image/*" hidden />
+          <p><strong>Click to choose</strong> or drag &amp; drop a photo or video here</p>
+          <div class="file-meta" id="fileMeta">No file selected</div>
+        </div>
+
+        <button type="submit" class="btn-primary" id="uploadBtn">Upload &amp; Save</button>
+
+        <div class="progress-wrap" id="progressWrap">
+          <div class="progress-bar" id="progressBar"></div>
+        </div>
+        <div class="status-msg" id="statusMsg"></div>
+      </form>
+    </section>
+
+    <section id="gallery-section" class="card">
+      <div class="toolbar">
+        <div>
+          <h2 style="font-size: 1.25rem;">Saved Media</h2>
+        </div>
+        <div class="filter-group" id="categoryFilters">
+          <button type="button" class="filter-btn active" data-category="">All Categories</button>
+          <button type="button" class="filter-btn" data-category="normal">Normal</button>
+          <button type="button" class="filter-btn" data-category="adult">Adult</button>
+        </div>
+        <div class="filter-group" id="typeFilters">
+          <button type="button" class="filter-btn active" data-type="">All Types</button>
+          <button type="button" class="filter-btn" data-type="photo">Photos</button>
+          <button type="button" class="filter-btn" data-type="video">Videos</button>
+        </div>
+      </div>
+
+      <div id="galleryContainer" class="gallery-grid"></div>
+    </section>
+
+    <section id="api-section" class="card">
+      <h2 style="font-size: 1.2rem; margin-bottom: 0.75rem;">REST API Endpoints</h2>
+      <div class="api-box">
+        <div><span>POST</span> /api/upload.php &mdash; multipart/form-data (<code>file</code>, <code>category</code>: normal|adult, <code>media_type</code>: photo|video, <code>title</code>)</div>
+        <div><span>GET</span> /api/media.php &mdash; optional query: <code>?category=normal|adult&amp;type=photo|video&amp;limit=50&amp;offset=0</code></div>
+        <div><span>DELETE</span> /api/media.php?id=1 &mdash; deletes record from database and file from disk</div>
       </div>
     </section>
   </main>
@@ -172,5 +476,210 @@
   <footer>
     &copy; 2026 Xentora. All rights reserved.
   </footer>
+
+  <script>
+    const uploadForm = document.getElementById('uploadForm');
+    const fileInput = document.getElementById('fileInput');
+    const dropzone = document.getElementById('dropzone');
+    const fileMeta = document.getElementById('fileMeta');
+    const uploadBtn = document.getElementById('uploadBtn');
+    const progressWrap = document.getElementById('progressWrap');
+    const progressBar = document.getElementById('progressBar');
+    const statusMsg = document.getElementById('statusMsg');
+    const galleryContainer = document.getElementById('galleryContainer');
+
+    let activeCategory = '';
+    let activeType = '';
+
+    function formatBytes(bytes) {
+      if (!bytes) return '0 B';
+      const units = ['B', 'KB', 'MB', 'GB'];
+      const i = Math.floor(Math.log(bytes) / Math.log(1024));
+      return (bytes / Math.pow(1024, i)).toFixed(1) + ' ' + units[i];
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function syncAcceptAttribute() {
+      const selectedType = document.querySelector('input[name="media_type"]:checked').value;
+      fileInput.accept = selectedType === 'photo' ? 'image/*' : 'video/*';
+    }
+
+    document.querySelectorAll('input[name="media_type"]').forEach((radio) => {
+      radio.addEventListener('change', syncAcceptAttribute);
+    });
+
+    function handleSelectedFile(file) {
+      if (!file) return;
+      if (file.type.startsWith('video/')) {
+        document.querySelector('input[name="media_type"][value="video"]').checked = true;
+      } else if (file.type.startsWith('image/')) {
+        document.querySelector('input[name="media_type"][value="photo"]').checked = true;
+      }
+      syncAcceptAttribute();
+      fileMeta.textContent = `${file.name} (${formatBytes(file.size)})`;
+    }
+
+    dropzone.addEventListener('click', () => fileInput.click());
+    fileInput.addEventListener('change', () => handleSelectedFile(fileInput.files[0]));
+
+    dropzone.addEventListener('dragover', (e) => {
+      e.preventDefault();
+      dropzone.classList.add('dragover');
+    });
+    dropzone.addEventListener('dragleave', () => dropzone.classList.remove('dragover'));
+    dropzone.addEventListener('drop', (e) => {
+      e.preventDefault();
+      dropzone.classList.remove('dragover');
+      if (e.dataTransfer.files.length) {
+        fileInput.files = e.dataTransfer.files;
+        handleSelectedFile(e.dataTransfer.files[0]);
+      }
+    });
+
+    function showStatus(msg, isError = false) {
+      statusMsg.textContent = msg;
+      statusMsg.className = 'status-msg ' + (isError ? 'err' : 'ok');
+    }
+
+    uploadForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const file = fileInput.files[0];
+      if (!file) {
+        showStatus('Please choose a photo or video first.', true);
+        return;
+      }
+
+      const formData = new FormData(uploadForm);
+      const xhr = new XMLHttpRequest();
+      xhr.open('POST', 'api/upload.php', true);
+
+      uploadBtn.disabled = true;
+      progressWrap.style.display = 'block';
+      progressBar.style.width = '0%';
+      statusMsg.className = 'status-msg';
+
+      xhr.upload.onprogress = (ev) => {
+        if (ev.lengthComputable) {
+          const pct = Math.round((ev.loaded / ev.total) * 100);
+          progressBar.style.width = pct + '%';
+        }
+      };
+
+      xhr.onload = () => {
+        uploadBtn.disabled = false;
+        try {
+          const res = JSON.parse(xhr.responseText);
+          if (xhr.status >= 200 && xhr.status < 300 && res.success) {
+            showStatus('Uploaded and saved to database successfully.');
+            uploadForm.reset();
+            syncAcceptAttribute();
+            fileMeta.textContent = 'No file selected';
+            loadMedia();
+          } else {
+            showStatus(res.error || 'Upload failed.', true);
+          }
+        } catch {
+          showStatus('Unexpected server response.', true);
+        }
+      };
+
+      xhr.onerror = () => {
+        uploadBtn.disabled = false;
+        showStatus('Network error during upload.', true);
+      };
+
+      xhr.send(formData);
+    });
+
+    async function loadMedia() {
+      const params = new URLSearchParams();
+      if (activeCategory) params.set('category', activeCategory);
+      if (activeType) params.set('type', activeType);
+
+      try {
+        const res = await fetch('api/media.php?' + params.toString());
+        const json = await res.json();
+        if (!json.success) {
+          galleryContainer.innerHTML = `<div class="empty-state">${escapeHtml(json.error || 'Failed to load media.')}</div>`;
+          return;
+        }
+
+        if (!json.data.length) {
+          galleryContainer.innerHTML = '<div class="empty-state" style="grid-column: 1 / -1;">No media uploaded yet for this filter.</div>';
+          return;
+        }
+
+        galleryContainer.innerHTML = json.data.map((item) => {
+          const preview = item.media_type === 'video'
+            ? `<video src="${escapeHtml(item.file_path)}" controls preload="metadata"></video>`
+            : `<img src="${escapeHtml(item.file_path)}" alt="${escapeHtml(item.title)}" loading="lazy" />`;
+
+          const catClass = item.category === 'adult' ? 'badge-adult' : 'badge-normal';
+
+          return `
+            <article class="media-card">
+              <div class="media-preview">${preview}</div>
+              <div class="media-body">
+                <div class="media-title" title="${escapeHtml(item.title)}">${escapeHtml(item.title)}</div>
+                <div class="badges">
+                  <span class="badge ${catClass}">${escapeHtml(item.category)}</span>
+                  <span class="badge badge-type">${escapeHtml(item.media_type)}</span>
+                </div>
+                <div class="media-footer">
+                  <span>${formatBytes(item.file_size)}</span>
+                  <button type="button" class="btn-delete" onclick="deleteMedia(${Number(item.id)})">Delete</button>
+                </div>
+              </div>
+            </article>
+          `;
+        }).join('');
+      } catch {
+        galleryContainer.innerHTML = '<div class="empty-state" style="grid-column: 1 / -1;">Could not reach API.</div>';
+      }
+    }
+
+    async function deleteMedia(id) {
+      if (!confirm('Delete this item permanently?')) return;
+      try {
+        const res = await fetch(`api/media.php?id=${id}`, { method: 'DELETE' });
+        const json = await res.json();
+        if (json.success) {
+          loadMedia();
+        } else {
+          alert(json.error || 'Delete failed.');
+        }
+      } catch {
+        alert('Network error while deleting.');
+      }
+    }
+
+    document.querySelectorAll('#categoryFilters .filter-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#categoryFilters .filter-btn').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        activeCategory = btn.dataset.category;
+        loadMedia();
+      });
+    });
+
+    document.querySelectorAll('#typeFilters .filter-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#typeFilters .filter-btn').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        activeType = btn.dataset.type;
+        loadMedia();
+      });
+    });
+
+    loadMedia();
+  </script>
 </body>
 </html>
