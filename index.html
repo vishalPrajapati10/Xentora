@@ -3,7 +3,39 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Xentora — Explore Photos &amp; Videos</title>
+  <title>Xentora — Explore HD Photos &amp; Videos Online</title>
+  <meta name="description" content="Explore and watch curated HD photos and videos on Xentora. Browse Normal and Adult media galleries with fast loading and instant preview." />
+  <meta name="keywords" content="Xentora, photos, videos, HD gallery, media streaming, photo gallery, video gallery" />
+  <meta name="robots" content="index, follow, max-image-preview:large, max-video-preview:-1" />
+  <link rel="canonical" href="https://xentora.appnexustechnology.com/" />
+
+  <!-- Open Graph / Social Sharing -->
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Xentora" />
+  <meta property="og:title" content="Xentora — Explore HD Photos &amp; Videos Online" />
+  <meta property="og:description" content="Explore and watch curated HD photos and videos on Xentora. Browse Normal and Adult media galleries with fast loading and instant preview." />
+  <meta property="og:url" content="https://xentora.appnexustechnology.com/" />
+
+  <!-- Twitter Card -->
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Xentora — Explore HD Photos &amp; Videos Online" />
+  <meta name="twitter:description" content="Explore and watch curated HD photos and videos on Xentora." />
+
+  <!-- Structured Data (JSON-LD) -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    "name": "Xentora",
+    "url": "https://xentora.appnexustechnology.com/",
+    "description": "Explore and watch curated HD photos and videos on Xentora.",
+    "potentialAction": {
+      "@type": "SearchAction",
+      "target": "https://xentora.appnexustechnology.com/?q={search_term_string}",
+      "query-input": "required name=search_term_string"
+    }
+  }
+  </script>
   <style>
     :root {
       --bg: #0b0f19;
@@ -423,7 +455,12 @@
         document.querySelectorAll('#categoryFilters .filter-btn').forEach((b) => b.classList.remove('active'));
         btn.classList.add('active');
         activeCategory = btn.dataset.category;
-        loadMedia();
+        const initialQuery = new URLSearchParams(window.location.search).get('q');
+    if (initialQuery) {
+      searchInput.value = initialQuery;
+    }
+
+    loadMedia();
       });
     });
 
@@ -432,9 +469,19 @@
         document.querySelectorAll('#typeFilters .filter-btn').forEach((b) => b.classList.remove('active'));
         btn.classList.add('active');
         activeType = btn.dataset.type;
-        loadMedia();
+        const initialQuery = new URLSearchParams(window.location.search).get('q');
+    if (initialQuery) {
+      searchInput.value = initialQuery;
+    }
+
+    loadMedia();
       });
     });
+
+    const initialQuery = new URLSearchParams(window.location.search).get('q');
+    if (initialQuery) {
+      searchInput.value = initialQuery;
+    }
 
     loadMedia();
   </script>
