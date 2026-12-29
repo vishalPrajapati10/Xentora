@@ -60,17 +60,72 @@ if ($method === 'GET') {
     ]);
 }
 
+function delete_media_file(string $filePath): void
+{
+    $rootDir = realpath(dirname(__DIR__));
+    $uploadsRoot = $rootDir !== false ? realpath($rootDir . DIRECTORY_SEPARATOR . 'uploads') : false;
+    $targetFile = $rootDir !== false ? realpath($rootDir . DIRECTORY_SEPARATOR . str_replace('/', DIRECTORY_SEPARATOR, $filePath)) : false;
+
+    if ($uploadsRoot !== false && $targetFile !== false && strpos($targetFile, $uploadsRoot) === 0 && is_file($targetFile)) {
+        @unlink($targetFile);
+    }
+}
+
 if ($method === 'DELETE') {
-    $id = isset($_GET['id']) ? (int)$_GET['id'] : 0;
-    if ($id <= 0) {
-        $raw = file_get_contents('php://input');
-        if (is_string($raw) && $raw !== '') {
-            $json = json_decode($raw, true);
-            if (is_array($json) && isset($json['id'])) {
-                $id = (int)$json['id'];
+    $raw = file_get_contents('php://input');
+    $json = (is_string($raw) && $raw !== '') ? json_decode($raw, true) : null;
+    if (!is_array($json)) {
+        $json = [];
+    }
+
+    $action = strtolower(trim((string)($_GET['action'] ?? $json['action'] ?? '')));
+
+    if ($action === 'delete_all') {
+        $type = strtolower(trim((string)($_GET['type'] ?? $json['type'] ?? '')));
+        $category = strtolower(trim((string)($_GET['category'] ?? $json['category'] ?? '')));
+
+        $where = [];
+        $params = [];
+
+        if ($type !== '') {
+            if (!in_array($type, ['photo', 'video'], true)) {
+                send_json(['success' => false, 'error' => 'Invalid type filter. Use "photo" or "video".'], 400);
+            }
+            $where[] = 'media_type = :type';
+            $params[':type'] = $type;
+        }
+
+        if ($category !== '') {
+            if (!in_array($category, ['normal', 'adult'], true)) {
+                send_json(['success' => false, 'error' => 'Invalid category filter. Use "normal" or "adult".'], 400);
+            }
+            $where[] = 'category = :category';
+            $params[':category'] = $category;
+        }
+
+        $whereSql = $where !== [] ? (' WHERE ' . implode(' AND ', $where)) : '';
+
+        $stmt = $pdo->prepare('SELECT file_path FROM media' . $whereSql);
+        $stmt->execute($params);
+        $rows = $stmt->fetchAll();
+
+        foreach ($rows as $row) {
+            if (!empty($row['file_path'])) {
+                delete_media_file((string)$row['file_path']);
             }
         }
+
+        $del = $pdo->prepare('DELETE FROM media' . $whereSql);
+        $del->execute($params);
+
+        send_json([
+            'success'       => true,
+            'message'       => 'Matching media deleted.',
+            'deleted_count' => count($rows),
+        ]);
     }
+
+    $id = isset($_GET['id']) ? (int)$_GET['id'] : (isset($json['id']) ? (int)$json['id'] : 0);
     if ($id <= 0 && isset($_POST['id'])) {
         $id = (int)$_POST['id'];
     }
@@ -87,13 +142,7 @@ if ($method === 'DELETE') {
         send_json(['success' => false, 'error' => 'Media item not found.'], 404);
     }
 
-    $rootDir = realpath(dirname(__DIR__));
-    $uploadsRoot = $rootDir !== false ? realpath($rootDir . DIRECTORY_SEPARATOR . 'uploads') : false;
-    $targetFile = $rootDir !== false ? realpath($rootDir . DIRECTORY_SEPARATOR . str_replace('/', DIRECTORY_SEPARATOR, $item['file_path'])) : false;
-
-    if ($uploadsRoot !== false && $targetFile !== false && strpos($targetFile, $uploadsRoot) === 0 && is_file($targetFile)) {
-        @unlink($targetFile);
-    }
+    delete_media_file((string)$item['file_path']);
 
     $del = $pdo->prepare('DELETE FROM media WHERE id = :id');
     $del->execute([':id' => $id]);

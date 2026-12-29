@@ -595,6 +595,11 @@
             <button type="button" class="filter-btn" data-type="photo">Photos</button>
             <button type="button" class="filter-btn" data-type="video">Videos</button>
           </div>
+          <div class="filter-group">
+            <button type="button" class="btn-delete" onclick="deleteAllMedia('photo')">Delete All Photos</button>
+            <button type="button" class="btn-delete" onclick="deleteAllMedia('video')">Delete All Videos</button>
+            <button type="button" class="btn-delete" onclick="deleteAllMedia('')">Delete All Media</button>
+          </div>
         </div>
 
         <div class="table-wrap">
@@ -850,6 +855,27 @@
         }
       } catch {
         alert('Network error while deleting.');
+      }
+    }
+
+    async function deleteAllMedia(type) {
+      const label = type === 'photo' ? 'ALL photos' : type === 'video' ? 'ALL videos' : 'ALL photos and videos';
+      if (!confirm(`Are you sure you want to permanently delete ${label}?`)) return;
+
+      const params = new URLSearchParams({ action: 'delete_all' });
+      if (type) params.set('type', type);
+
+      try {
+        const res = await fetch('../api/media.php?' + params.toString(), { method: 'DELETE' });
+        const json = await res.json();
+        if (json.success) {
+          alert(`Deleted ${json.deleted_count ?? 0} item(s).`);
+          refreshDashboard();
+        } else {
+          alert(json.error || 'Delete all failed.');
+        }
+      } catch {
+        alert('Network error while deleting all.');
       }
     }
 
